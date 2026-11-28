@@ -1,0 +1,8 @@
+version: 1
+require:
+  attestation: every-agent-commit
+  policy_digest: true
+  tlog: true
+reviewers:
+  required: [priya-example, priya-example]
+  min_approvals: 2

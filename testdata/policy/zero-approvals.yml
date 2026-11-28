@@ -1,0 +1,4 @@
+version: 1
+reviewers:
+  required: [priya-example]
+  min_approvals: 0
