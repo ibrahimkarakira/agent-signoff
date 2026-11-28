@@ -1,0 +1,4 @@
+version: 1
+require:
+  attestation: every-agent-commit
+  tlogs: true
