@@ -14,7 +14,8 @@ Exit codes: `0` the file is valid, `1` the file is invalid (the error names the
 key and, for YAML errors, the line), `2` usage error or unreadable file.
 
 `policy lint` only parses and checks structure. Evaluating a policy against
-attestations and pull requests comes in later releases.
+attestations and pull requests comes in later releases; the reviewer part of
+that evaluation is described in [Reviewer rule](#reviewer-rule).
 
 ## Example
 
@@ -73,3 +74,33 @@ The parser is strict, so a typo or an omitted key cannot silently switch a check
 - A `keyless` entry needs a non-empty `issuer` and `identity_regexp`. The regexp must compile and must be anchored to the whole identity: the pattern is a sequence that starts with `^` and ends with `$`. Write alternatives as `^(?:a|b)$`; `^a|b$`, `^a\$` (a literal dollar) and `(?m)^a$` are rejected because they can match part of an identity.
 - The `require` block is mandatory. `require.attestation` must be `every-agent-commit`; any other value, including a misspelling, is an error. `require.policy_digest` and `require.tlog` must each be written out as `true` or `false`: an omitted key is an error, not a silent `false`.
 - `policy lint` does not require `signers` or `agents.allow` to be present. Whether a policy without them is accepted is decided with policy evaluation, a later release.
+
+## Reviewer rule
+
+The `reviewers` block is checked against the pull request's reviews, read from
+[List reviews for a pull request](https://docs.github.com/en/rest/pulls/reviews#list-reviews-for-a-pull-request)
+in the chronological order GitHub returns them.
+
+- Each user's standing is their latest `APPROVED` or `CHANGES_REQUESTED` review.
+  `COMMENTED` and `PENDING` reviews do not change it, as on GitHub.
+- A `DISMISSED` review clears that user's standing; an approval given before a
+  dismissal does not come back.
+- A required reviewer counts only when their standing is `APPROVED` and the
+  review's `commit_id` equals the PR head SHA. An approval of an older head is
+  stale.
+- With `author_may_not_approve: true`, a required reviewer who is the PR author
+  never counts. Logins are compared case-insensitively. If the PR author is
+  unknown (the API returns no user), the rule fails rather than letting the
+  author check pass by default.
+- The rule passes when at least `min_approvals` required reviewers count. With
+  `min_approvals: 0` it always passes.
+
+| Review sequence (one required reviewer, `min_approvals: 1`) | Result | Message names |
+|---|---|---|
+| approve, then the approval is dismissed | fail | the reviewer: "has not approved" |
+| approve on an older head, then a new commit is pushed | fail | the reviewer, the approved SHA and the head SHA |
+| comment only | fail | the reviewer: "has not approved" |
+| approve, then request changes | fail | the reviewer: "requested changes" |
+| approve, then comment | pass | |
+
+A failing result ends with `N of M required approvals on head <sha>`.
