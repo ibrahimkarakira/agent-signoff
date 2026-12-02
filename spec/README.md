@@ -19,6 +19,11 @@ names the exact draft, and consumers reject drafts they do not support.
 Why this project defines its own predicate instead of extending an upstream
 one: [ADR 0001](../docs/decisions/0001-own-predicate.md).
 
+[`agent-work-v0.schema.json`](agent-work-v0.schema.json) is the JSON Schema
+(draft 2020-12) for the Agent Work Statement; `internal/predicate` validates
+against it and adds the checks a schema cannot express (time order, the path
+rule, duplicate member names).
+
 `spec_test.go` checks that each spec's example is a complete Statement of its
 type, that every field in the example is documented, and that relative links
 resolve. It runs as part of `scripts/check.sh`.
