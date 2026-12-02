@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ibrahimkarakira.github.io/agent-signoff/predicate/agent-work/v0/schema.json",
+  "title": "in-toto Statement v1 carrying an agent-work/v0 predicate (specVersion 0.1.0)",
+  "description": "Machine-checkable form of spec/agent-work-v0.md. Unknown fields are allowed at every level (parsing rules). Checks a schema cannot express (endedAt not before startedAt, the path rule) are done in internal/predicate.",
+  "type": "object",
+  "required": ["_type", "subject", "predicateType", "predicate"],
+  "properties": {
+    "_type": { "const": "https://in-toto.io/Statement/v1" },
+    "subject": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["digest"],
+        "properties": {
+          "name": { "type": ["string", "null"] },
+          "digest": {
+            "$ref": "#/$defs/digestSet",
+            "required": ["sha256"],
+            "properties": { "gitCommit": { "$ref": "#/$defs/commitID" } }
+          }
+        }
+      }
+    },
+    "predicateType": { "const": "https://ibrahimkarakira.github.io/agent-signoff/predicate/agent-work/v0" },
+    "predicate": {
+      "type": "object",
+      "required": ["specVersion", "agent", "session", "evidence"],
+      "properties": {
+        "specVersion": { "enum": ["0.1.0"] },
+        "agent": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "type": ["string", "null"] },
+            "model": { "type": ["string", "null"] },
+            "invocation": { "type": ["string", "null"] }
+          }
+        },
+        "session": {
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "startedAt": { "$ref": "#/$defs/timestamp" },
+            "endedAt": { "$ref": "#/$defs/timestamp" },
+            "transcriptDigest": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/digestSet" }] },
+            "transcriptStored": { "type": ["boolean", "null"] }
+          }
+        },
+        "inputs": {
+          "type": ["object", "null"],
+          "properties": {
+            "baseCommit": { "$ref": "#/$defs/commitID" },
+            "instructionFiles": {
+              "type": ["array", "null"],
+              "items": { "$ref": "#/$defs/fileRef", "type": "object" }
+            }
+          }
+        },
+        "policy": { "$ref": "#/$defs/fileRef", "type": ["object", "null"] },
+        "evidence": {
+          "type": "object",
+          "required": ["level", "collector"],
+          "properties": {
+            "level": { "const": "self-reported" },
+            "collector": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "version": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digestSet": {
+      "description": "in-toto DigestSet: algorithm name to lowercase hex digest.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]+$" },
+      "properties": {
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "commitID": {
+      "description": "A git commit ID: SHA-1 (40 hex) or SHA-256 (64 hex), lowercase.",
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "timestamp": {
+      "description": "in-toto Timestamp: RFC 3339 in UTC, ending in Z.",
+      "type": ["string", "null"],
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "fileRef": {
+      "description": "Where it is used adds the allowed types; the path rule is checked in internal/predicate.",
+      "required": ["path", "digest"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "digest": { "$ref": "#/$defs/digestSet" }
+      }
+    }
+  }
+}
