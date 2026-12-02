@@ -39,6 +39,17 @@ if [ -n "$missing" ]; then
 	exit 1
 fi
 
+echo "== overclaim check"
+bash scripts/overclaim-check.sh
+# The audit must flag every banned phrase in the fixture, or it checks nothing.
+rc=0
+found="$(bash scripts/overclaim-check.sh testdata/overclaim/banned.md 2>/dev/null)" || rc=$?
+if [ "$rc" != 1 ] || [ "$(printf '%s\n' "$found" | grep -c .)" != 4 ]; then
+	echo "overclaim check self-test: expected exit 1 and 4 findings, got exit $rc:" >&2
+	echo "$found" >&2
+	exit 1
+fi
+
 echo "== go vet"
 go vet ./...
 
