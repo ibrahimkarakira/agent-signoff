@@ -85,11 +85,20 @@ type Collector struct {
 	Version string `json:"version,omitempty"`
 }
 
+// TypeURI is the agent-work/v0 predicateType. docs/predicate/agent-work/v0.md
+// is the GitHub Pages copy of the spec for this URI; it resolves once Pages
+// publishes docs/ from main.
+const TypeURI = "https://ibrahimkarakira.github.io/agent-signoff/predicate/agent-work/v0"
+
+// SchemaURI is the schema's $id; docs/predicate/agent-work/v0.schema.json is
+// its GitHub Pages copy.
+const SchemaURI = TypeURI + ".schema.json"
+
 var schema = mustCompile()
 
 func mustCompile() *jsonschema.Schema {
 	// The $id, so errors name the schema, not a local file path.
-	const url = "https://ibrahimkarakira.github.io/agent-signoff/predicate/agent-work/v0/schema.json"
+	const url = SchemaURI
 	doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(spec.AgentWorkV0Schema))
 	if err != nil {
 		panic(fmt.Sprintf("predicate: embedded schema: %v", err))

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ibrahimkarakira.github.io/agent-signoff/predicate/agent-work/v0/schema.json",
+  "$id": "https://ibrahimkarakira.github.io/agent-signoff/predicate/agent-work/v0.schema.json",
   "title": "in-toto Statement v1 carrying an agent-work/v0 predicate (specVersion 0.1.0)",
   "description": "Machine-checkable form of spec/agent-work-v0.md. Unknown fields are allowed at every level (parsing rules). Checks a schema cannot express (endedAt not before startedAt, the path rule) are done in internal/predicate.",
   "type": "object",

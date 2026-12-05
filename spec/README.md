@@ -24,6 +24,13 @@ one: [ADR 0001](../docs/decisions/0001-own-predicate.md).
 against it and adds the checks a schema cannot express (time order, the path
 rule, duplicate member names).
 
+`docs/predicate/` holds the GitHub Pages copies of both, for the Type URI and
+the Type URI plus `.schema.json`; the URIs resolve once Pages publishes
+`docs/` from `main`. After editing either file, run
+`go test ./internal/predicate -run TestPagesCopy -update` to refresh the
+copies; the check fails until they match. What may change under each URI:
+[versioning policy](../docs/predicate/versioning.md).
+
 `spec_test.go` checks that each spec's example is a complete Statement of its
 type, that every field in the example is documented, and that relative links
 resolve. It runs as part of `scripts/check.sh`.

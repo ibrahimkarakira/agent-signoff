@@ -9,8 +9,12 @@ Predicate Name: Agent Work
 Status: draft. The `/v0` Type URI is a mutable draft URI: every 0.x version
 of this predicate uses it, and a 0.x version may change in incompatible ways
 without a new Type URI. This deviates from upstream in-toto versioning (see
-[Parsing rules](#parsing-rules)). The URI does not resolve yet; it is planned
-to be served from GitHub Pages.
+[Parsing rules](#parsing-rules)). The repository's `docs/` folder holds the
+GitHub Pages copy of this document for the Type URI and of its JSON Schema
+for the Type URI plus `.schema.json`; the URI resolves once Pages publishes
+`docs/` from `main`. The
+[versioning policy](../docs/predicate/versioning.md) says what may change
+under each URI.
 
 This document follows the in-toto
 [predicate template](https://github.com/in-toto/attestation/blob/main/spec/predicates/template/template.md).
