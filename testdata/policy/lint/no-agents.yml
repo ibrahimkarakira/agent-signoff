@@ -1,0 +1,15 @@
+# Synthetic lint fixture: triggers no-agents only. The names are invented.
+version: 1
+signers:
+  - keyless:
+      issuer: https://token.actions.githubusercontent.com
+      identity_regexp: '^https://github\.com/example-org/example-repo/\.github/workflows/attest\.yml@refs/heads/main$'
+  - key: keys/team.pub
+require:
+  attestation: every-agent-commit
+  policy_digest: true
+  tlog: true
+reviewers:
+  required: [priya-example, marcus-example]
+  min_approvals: 1
+  author_may_not_approve: true

@@ -1,0 +1,15 @@
+# Synthetic lint fixture: triggers no-reviewers only. The names are invented.
+version: 1
+signers:
+  - keyless:
+      issuer: https://token.actions.githubusercontent.com
+      identity_regexp: '^https://github\.com/example-org/example-repo/\.github/workflows/attest\.yml@refs/heads/main$'
+  - key: keys/team.pub
+agents:
+  allow:
+    - name: claude-code
+    - name: codex
+require:
+  attestation: every-agent-commit
+  policy_digest: true
+  tlog: true
