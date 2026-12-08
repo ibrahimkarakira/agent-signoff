@@ -168,10 +168,14 @@ func (s Signer) validate() error {
 		return fmt.Errorf(".keyless.identity_regexp: %w", err)
 	}
 	if !anchored(s.Keyless.IdentityRegexp) {
-		return errors.New(".keyless.identity_regexp must be anchored as ^...$ around the whole pattern (use ^(?:a|b)$ for alternatives)")
+		return fmt.Errorf(".keyless.identity_regexp %w", ErrIdentityUnanchored)
 	}
 	return nil
 }
+
+// ErrIdentityUnanchored marks the parse error for a keyless identity_regexp
+// that can match part of an identity (lint rule identity-unanchored).
+var ErrIdentityUnanchored = errors.New("must be anchored as ^...$ around the whole pattern (use ^(?:a|b)$ for alternatives)")
 
 // anchored reports whether the whole pattern is bound to the start and end of
 // the text, so it cannot match a substring of a certificate identity. It reads

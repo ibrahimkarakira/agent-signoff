@@ -5,6 +5,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -15,7 +16,7 @@ import (
 // version is overridden at release time with -ldflags "-X main.version=...".
 var version = "dev"
 
-const usage = "usage: signoff <command>\n\ncommands:\n  version              print the version\n  policy lint <file>   check that a signoff.yml policy file parses\n"
+const usage = "usage: signoff <command>\n\ncommands:\n  version              print the version\n  policy lint [--strict] <file>\n                       check a signoff.yml policy file for errors and weak settings\n"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -38,22 +39,43 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-// runPolicy handles "signoff policy lint <file>". Exit codes: 0 valid,
-// 1 policy file invalid, 2 usage error or unreadable file.
+// runPolicy handles "signoff policy lint [--strict] <file>". Exit codes:
+// 0 valid (warnings allowed unless --strict), 1 invalid, an error finding,
+// or a warning with --strict, 2 usage error or unreadable file.
 func runPolicy(args []string, stdout, stderr io.Writer) int {
+	strict := len(args) == 3 && args[1] == "--strict"
+	if strict {
+		args = []string{args[0], args[2]}
+	}
 	if len(args) != 2 || args[0] != "lint" {
-		fmt.Fprint(stderr, "usage: signoff policy lint <file>\n")
+		fmt.Fprint(stderr, "usage: signoff policy lint [--strict] <file>\n")
 		return 2
 	}
-	data, err := os.ReadFile(args[1])
+	file := args[1]
+	data, err := os.ReadFile(file)
 	if err != nil {
 		fmt.Fprintf(stderr, "signoff: %v\n", err)
 		return 2
 	}
-	if _, err := policy.Parse(data); err != nil {
-		fmt.Fprintf(stderr, "signoff: %s: %v\n", args[1], err)
+	p, err := policy.Parse(data)
+	if err != nil {
+		rule := "parse"
+		if errors.Is(err, policy.ErrIdentityUnanchored) {
+			rule = policy.RuleIdentityUnanchored
+		}
+		fmt.Fprintf(stderr, "%s: %s %s: %v\n", file, policy.Error, rule, err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "policy ok: %s\n", args[1])
-	return 0
+	findings := policy.Lint(p)
+	code := 0
+	for _, f := range findings {
+		fmt.Fprintf(stdout, "%s: %s %s: %s\n", file, f.Severity, f.Rule, f.Message)
+		if f.Severity == policy.Error || strict {
+			code = 1
+		}
+	}
+	if len(findings) == 0 {
+		fmt.Fprintf(stdout, "policy ok: %s\n", file)
+	}
+	return code
 }
